@@ -3,6 +3,7 @@ package com.nata.mydownloader
 import android.content.Intent
 import android.os.Bundle
 import android.os.Environment
+import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -19,6 +20,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etUrl: EditText
     private lateinit var rbAudio: RadioButton
     private lateinit var btnDownload: Button
+    private lateinit var btnFallback: Button
     private lateinit var btnUpdate: Button
     private lateinit var progressBar: ProgressBar
     private lateinit var tvStatus: TextView
@@ -30,6 +32,7 @@ class MainActivity : AppCompatActivity() {
         etUrl = findViewById(R.id.etUrl)
         rbAudio = findViewById(R.id.rbAudio)
         btnDownload = findViewById(R.id.btnDownload)
+        btnFallback = findViewById(R.id.btnFallback)
         btnUpdate = findViewById(R.id.btnUpdate)
         progressBar = findViewById(R.id.progressBar)
         tvStatus = findViewById(R.id.tvStatus)
@@ -53,12 +56,28 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Paste link dulu!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            btnFallback.visibility = View.GONE
             startDownload(url, rbAudio.isChecked)
+        }
+
+        btnFallback.setOnClickListener {
+            val url = etUrl.text.toString().trim()
+            if (url.isNotEmpty()) {
+                openFallback(url)
+            }
         }
 
         btnUpdate.setOnClickListener {
             updateYtDlp()
         }
+    }
+
+    private fun openFallback(url: String) {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, url)
+        }
+        startActivity(Intent.createChooser(shareIntent, "Kirim link ke Mori / App lain"))
     }
 
     private fun startDownload(url: String, audioOnly: Boolean) {
@@ -100,7 +119,8 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    tvStatus.text = "Error: ${e.message}"
+                    tvStatus.text = "Error: ${e.message}\n\nKalau gagal, pencet tombol Fallback di atas."
+                    btnFallback.visibility = View.VISIBLE
                     btnDownload.isEnabled = true
                 }
             }
