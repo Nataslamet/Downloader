@@ -49,6 +49,15 @@
         android:layout_marginTop="12dp"/>
 
     <Button
+        android:id="@+id/btnFallback"
+        style="?attr/materialButtonTonalStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Fallback: Kirim ke Mori / App Lain"
+        android:layout_marginTop="8dp"
+        android:visibility="gone"/>
+
+    <Button
         android:id="@+id/btnUpdate"
         style="?attr/materialButtonOutlinedStyle"
         android:layout_width="match_parent"
